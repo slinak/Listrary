@@ -18,4 +18,13 @@ public class CirclesHelper
         return invite.RecipientID == userId ||
             (invite.RecipientID == null && userEmail != null && invite.RecipientEmail != null && invite.RecipientEmail.Equals(userEmail, StringComparison.OrdinalIgnoreCase));
     };
+
+    // Invitations still waiting on this user's response, addressed to their user id or (if unclaimed) their email.
+    public static IQueryable<CircleInvitation> PendingInvitationsFor(IQueryable<CircleInvitation> invitations, string userId, string? userEmail)
+    {
+        userEmail = userEmail?.Trim();
+        return invitations.Where(i => !i.Accepted &&
+            (i.RecipientID == userId ||
+             (i.RecipientID == null && userEmail != null && i.RecipientEmail != null && i.RecipientEmail.Equals(userEmail))));
+    }
 }

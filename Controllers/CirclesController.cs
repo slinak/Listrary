@@ -32,7 +32,6 @@ public class CirclesController : Controller
     public IActionResult Index()
     {
         var userId = CurrentUserId;
-        var userEmail = CurrentUserEmail?.Trim();
 
         var circles = _context.Circles
             .Include(c => c.Members)
@@ -40,11 +39,8 @@ public class CirclesController : Controller
             .OrderBy(c => c.Name)
             .ToList();
 
-        var pendingInvites = _context.CircleInvitations
+        var pendingInvites = CirclesHelper.PendingInvitationsFor(_context.CircleInvitations, userId, CurrentUserEmail)
             .Include(i => i.Circle)
-            .Where(i => !i.Accepted &&
-                (i.RecipientID == userId ||
-                 (i.RecipientID == null && userEmail != null && i.RecipientEmail != null && i.RecipientEmail.Equals(userEmail))))
             .OrderBy(i => i.CreatedDate)
             .ToList();
 

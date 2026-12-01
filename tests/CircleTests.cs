@@ -71,4 +71,32 @@ public class CircleTests
         var memberExists = ctx.CircleMembers.Any(m => m.CircleID == circle.CircleID && m.UserID == userId);
         Assert.True(memberExists);
     }
+
+    [Fact]
+    public void PendingInvitationsForReturnsOnlyUnansweredInvitesForUser()
+    {
+        using var ctx = CreateContext("PendingInvitationsFor");
+
+        var userId = "user-3";
+        var email = "user3@example.com";
+
+        var circle = new Circle { Name = "Pending", OwnerID = "owner-3" };
+        ctx.Circles.Add(circle);
+        ctx.SaveChanges();
+
+        ctx.CircleInvitations.AddRange(
+            new CircleInvitation { CircleID = circle.CircleID, InviterID = "owner-3", RecipientID = userId, Token = "by-id" },
+            new CircleInvitation { CircleID = circle.CircleID, InviterID = "owner-3", RecipientEmail = email, Token = "by-email" },
+            new CircleInvitation { CircleID = circle.CircleID, InviterID = "owner-3", RecipientID = userId, Accepted = true, Token = "accepted" },
+            new CircleInvitation { CircleID = circle.CircleID, InviterID = "owner-3", RecipientID = "someone-else", Token = "other-user" },
+            new CircleInvitation { CircleID = circle.CircleID, InviterID = "owner-3", RecipientEmail = "other@example.com", Token = "other-email" });
+        ctx.SaveChanges();
+
+        var tokens = Controllers.CirclesHelper.PendingInvitationsFor(ctx.CircleInvitations, userId, $" {email} ")
+            .Select(i => i.Token)
+            .OrderBy(t => t)
+            .ToList();
+
+        Assert.Equal(new[] { "by-email", "by-id" }, tokens);
+    }
 }
