@@ -25,22 +25,11 @@
     <div class="alert alert-success" role="alert">@TempData["StatusMessage"]</div>
 }
 
-@if (Model.Circles.Any())
-{
-    <div class="page-toolbar">
-        <input type="search" id="entitySearch" class="form-control list-search" placeholder="@SharedLocalizer["Circles.Search.Placeholder"]" aria-label="@SharedLocalizer["Circles.Search.Placeholder"]" />
-        <div class="d-flex flex-wrap gap-2 filter-pills" role="group">
-            <button type="button" class="btn btn-sm rounded-pill filter-pill active" aria-pressed="true" data-entity-filter="all">@SharedLocalizer["Common.All"]</button>
-            <button type="button" class="btn btn-sm rounded-pill filter-pill" aria-pressed="false" data-entity-filter="owned">@SharedLocalizer["Circles.Filter.Owned"]</button>
-            <button type="button" class="btn btn-sm rounded-pill filter-pill" aria-pressed="false" data-entity-filter="joined">@SharedLocalizer["Circles.Filter.Joined"]</button>
-        </div>
-    </div>
-}
-
 @if (Model.PendingInvitations.Any())
 {
     <section class="mb-4">
         <h2 class="section-heading mt-0">@SharedLocalizer["Circles.PendingInvitations"] <span class="count">(@Model.PendingInvitations.Count())</span></h2>
+        <p class="small text-body-secondary">@SharedLocalizer["Circles.PendingInvitations.Hint"]</p>
         <div class="d-flex flex-column gap-2">
             @foreach (var invite in Model.PendingInvitations)
             {
@@ -68,6 +57,18 @@
             }
         </div>
     </section>
+}
+
+@if (Model.Circles.Any())
+{
+    <div class="page-toolbar">
+        <input type="search" id="entitySearch" class="form-control list-search" placeholder="@SharedLocalizer["Circles.Search.Placeholder"]" aria-label="@SharedLocalizer["Circles.Search.Placeholder"]" />
+        <div class="d-flex flex-wrap gap-2 filter-pills" role="group">
+            <button type="button" class="btn btn-sm rounded-pill filter-pill active" aria-pressed="true" data-entity-filter="all">@SharedLocalizer["Common.All"]</button>
+            <button type="button" class="btn btn-sm rounded-pill filter-pill" aria-pressed="false" data-entity-filter="owned">@SharedLocalizer["Circles.Filter.Owned"]</button>
+            <button type="button" class="btn btn-sm rounded-pill filter-pill" aria-pressed="false" data-entity-filter="joined">@SharedLocalizer["Circles.Filter.Joined"]</button>
+        </div>
+    </div>
 }
 
 @if (!Model.Circles.Any())

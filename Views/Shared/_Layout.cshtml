@@ -56,6 +56,10 @@
                     <a class="app-sidebar-link app-accent-@item.Key.ToLowerInvariant() @(active ? "active" : "")" aria-current="@(active ? "page" : null)" asp-controller="@item.Key" asp-action="Index">
                         <span class="app-sidebar-icon"><partial name="_Icon" model="@item.Icon" /></span>
                         <span>@item.Label</span>
+                        @if (item.Key == "Circles")
+                        {
+                            @await Component.InvokeAsync("PendingInvitesBadge")
+                        }
                     </a>
                 }
             </nav>
@@ -110,7 +114,13 @@
             {
                 var active = navSection == item.Key;
                 <a class="app-tabbar-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" asp-controller="@item.Key" asp-action="Index">
-                    <partial name="_Icon" model="@item.Icon" />
+                    <span class="app-tabbar-icon">
+                        <partial name="_Icon" model="@item.Icon" />
+                        @if (item.Key == "Circles")
+                        {
+                            @await Component.InvokeAsync("PendingInvitesBadge")
+                        }
+                    </span>
                     <span>@item.Label</span>
                 </a>
             }

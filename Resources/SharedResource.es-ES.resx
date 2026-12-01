@@ -164,6 +164,8 @@
   <data name="Circles.Create.Help" xml:space="preserve"><value>Dale a tu círculo un nombre amigable. Puedes invitar miembros después de crearlo.</value></data>
   <data name="Circles.Create.InvalidName" xml:space="preserve"><value>Ingresa un nombre para el círculo.</value></data>
   <data name="Circles.PendingInvitations" xml:space="preserve"><value>Invitaciones pendientes</value></data>
+  <data name="Circles.PendingInvitations.Badge" xml:space="preserve"><value>{0} invitación(es) a círculos pendiente(s)</value></data>
+  <data name="Circles.PendingInvitations.Hint" xml:space="preserve"><value>Te han invitado a unirte a estos círculos.</value></data>
   <data name="Circles.InvitedBy" xml:space="preserve"><value>Invitado por:</value></data>
   <data name="Circles.InvitedOn" xml:space="preserve"><value>Invitado el</value></data>
   <data name="Circles.Owner" xml:space="preserve"><value>Propietario:</value></data>
