@@ -7,6 +7,7 @@ import com.listrary.android.R
 import com.listrary.android.data.local.entities.CircleEntity
 import com.listrary.android.data.local.entities.CircleInvitationEntity
 import com.listrary.android.data.repository.CirclesRepository
+import com.listrary.android.data.repository.ListsRepository
 import com.listrary.android.ui.common.toMessageRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -31,6 +32,7 @@ data class CirclesUiState(
 @HiltViewModel
 class CirclesViewModel @Inject constructor(
     private val repository: CirclesRepository,
+    private val listsRepository: ListsRepository,
 ) : ViewModel() {
 
     private data class Transient(val isRefreshing: Boolean = false, val hasLoaded: Boolean = false, val errorRes: Int? = null)
@@ -62,8 +64,13 @@ class CirclesViewModel @Inject constructor(
     }
 
     fun createCircle(name: String) = run(R.string.circles_status_created) { repository.createCircle(name) }
+    // Joining a circle brings its existing lists with it, so refresh the cached lists too;
+    // otherwise the Lists tab keeps showing the pre-join cache until a manual refresh.
     fun accept(invitation: CircleInvitationEntity) =
-        run(R.string.circles_status_accepted) { repository.acceptInvitation(invitation.circleInvitationId) }
+        run(R.string.circles_status_accepted) {
+            repository.acceptInvitation(invitation.circleInvitationId)
+                .onSuccess { listsRepository.refresh() }
+        }
     fun reject(invitation: CircleInvitationEntity) =
         run(R.string.circles_status_rejected) { repository.rejectInvitation(invitation.circleInvitationId) }
 
