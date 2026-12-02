@@ -125,6 +125,8 @@ public class RecipesController : Controller
             SourceUrl = sourceUrl,
             Instructions = result.Instructions,
             Ingredients = result.Ingredients
+                .Select(IngredientLineCleaner.Clean)
+                .Where(text => text.Length > 0)
                 .Select((text, index) => new RecipeIngredient { Text = text, SortOrder = index })
                 .ToList()
         };
@@ -264,7 +266,7 @@ public class RecipesController : Controller
     {
         var lines = (ingredientsText ?? string.Empty)
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Trim())
+            .Select(IngredientLineCleaner.Clean)
             .Where(line => line.Length > 0);
 
         var ingredients = new List<RecipeIngredient>();
@@ -278,9 +280,7 @@ public class RecipesController : Controller
                 continue;
             }
 
-            var text = line.TrimStart('-', '*', '\u2022', '\u00B7', '\u2610', '\u25A1', '[', ']', ' ').Trim();
-            if (text.Length == 0)
-                continue;
+            var text = line;
             if (ingredients.Count >= 200)
                 break;
 
