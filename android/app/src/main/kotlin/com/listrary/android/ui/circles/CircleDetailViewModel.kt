@@ -10,6 +10,7 @@ import com.listrary.android.data.local.entities.CircleEntity
 import com.listrary.android.data.local.entities.CircleInvitationEntity
 import com.listrary.android.data.local.entities.CircleMemberEntity
 import com.listrary.android.data.repository.CirclesRepository
+import com.listrary.android.data.repository.ListsRepository
 import com.listrary.android.ui.common.toMessageRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -43,6 +44,7 @@ sealed interface CircleDetailEvent {
 class CircleDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: CirclesRepository,
+    private val listsRepository: ListsRepository,
     authManager: MsalAuthManager,
 ) : ViewModel() {
 
@@ -99,9 +101,15 @@ class CircleDetailViewModel @Inject constructor(
     fun cancelInvitation(invitation: CircleInvitationEntity) =
         act(R.string.circles_status_cancelled) { repository.cancelInvitation(invitation.circleInvitationId) }
 
-    fun leave() = act(R.string.circles_status_left, close = true) { repository.leave(circleId) }
+    // Leaving or deleting a circle takes its lists away, so refresh the cached lists too;
+    // otherwise the Lists tab keeps showing them until a manual refresh.
+    fun leave() = act(R.string.circles_status_left, close = true) {
+        repository.leave(circleId).onSuccess { listsRepository.refresh() }
+    }
 
-    fun deleteCircle() = act(R.string.circles_status_deleted, close = true) { repository.deleteCircle(circleId) }
+    fun deleteCircle() = act(R.string.circles_status_deleted, close = true) {
+        repository.deleteCircle(circleId).onSuccess { listsRepository.refresh() }
+    }
 
     private fun act(successRes: Int, close: Boolean = false, block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
